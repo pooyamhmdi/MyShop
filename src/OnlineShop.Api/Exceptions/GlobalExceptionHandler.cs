@@ -63,6 +63,24 @@ public class GlobalExceptionHandler : IExceptionHandler
             return true;
         }
 
+        if (exception is InvalidDataException invalidDataException)
+        {
+            var problem = new ProblemDetails
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Invalid file.",
+                Detail = invalidDataException.Message
+            };
+
+            context.Response.StatusCode = problem.Status!.Value;
+
+            await context.Response.WriteAsJsonAsync(
+                problem,
+                cancellationToken);
+
+            return true;
+        }
+
 
         _logger.LogError(
             exception,

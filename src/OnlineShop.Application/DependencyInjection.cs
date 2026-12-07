@@ -3,6 +3,8 @@ using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using OnlineShop.Application.Common.Behaviors;
+using OnlineShop.Application.Common.Interfaces;
+using OnlineShop.Application.Common.Services;
 
 namespace OnlineShop.Application;
 
@@ -21,6 +23,8 @@ public static class DependencyInjection
         services.AddTransient(
             typeof(IPipelineBehavior<,>),
             typeof(ValidationBehavior<,>));
+
+        services.AddScoped<IProductImageService, ProductImageService>();
 
         return services;
     }

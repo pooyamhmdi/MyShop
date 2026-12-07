@@ -1,3 +1,6 @@
 .vs/
+.vscode/
+Enter/
 **/bin/
 **/obj/
+src/OnlineShop.Api/wwwroot/uploads/

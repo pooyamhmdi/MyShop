@@ -5,6 +5,12 @@ using Microsoft.EntityFrameworkCore;
 using OnlineShop.Domain.Entities.specification;
 using OnlineShop.Domain.Common;
 using OnlineShop.Application.Common.Interfaces;
+using OnlineShop.Infrastracture.Persistence.Configurations.BrandC;
+using OnlineShop.Infrastracture.Persistence.Configurations.CategoryC;
+using OnlineShop.Infrastracture.Persistence.Configurations.ProductC;
+using OnlineShop.Infrastracture.Persistence.Configurations.SpecificationC;
+using OnlineShop.Domain.Common.Auditable;
+
 
 namespace OnlineShop.Infrastracture.Persistence
 {
@@ -26,82 +32,85 @@ namespace OnlineShop.Infrastracture.Persistence
 
         public override int SaveChanges()
         {
-            UpdateAuditFields();
-
-            return base.SaveChanges();
+            return SaveChanges(true);
         }
-        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+
+        public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
             UpdateAuditFields();
 
-            return base.SaveChangesAsync(cancellationToken);
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
+
+        public override Task<int> SaveChangesAsync(
+            CancellationToken cancellationToken = default)
+        {
+            return SaveChangesAsync(true, cancellationToken);
+        }
+
+        public override Task<int> SaveChangesAsync(
+            bool acceptAllChangesOnSuccess,
+            CancellationToken cancellationToken = default)
+        {
+            UpdateAuditFields();
+
+            return base.SaveChangesAsync(
+                acceptAllChangesOnSuccess,
+                cancellationToken);
         }
         private void UpdateAuditFields()
         {
-            var entries = ChangeTracker.Entries<BaseEntity>()
+            var entries = ChangeTracker.Entries()
                 .Where(entry =>
                     entry.State == EntityState.Added ||
-                    entry.State == EntityState.Modified);
+                    entry.State == EntityState.Modified ||
+                    entry.State == EntityState.Deleted);
 
             foreach (var entry in entries)
             {
-                if (entry.State == EntityState.Added)
+                if (entry.State == EntityState.Deleted &&
+                    entry.Entity is ISoftDeletable softDeletable)
                 {
-                    if (entry.Entity.CreatedOn == default)
+                    entry.State = EntityState.Modified;
+
+                    softDeletable.IsDeleted = true;
+                    softDeletable.DeletedOn = DateTime.UtcNow;
+                }
+
+                if (entry.Entity is IHaveCreator creator &&
+                    entry.State == EntityState.Added)
+                {
+                    if (creator.CreatedOn == default)
                     {
-                        entry.Entity.CreatedOn = DateTime.UtcNow;
+                        creator.CreatedOn = DateTime.UtcNow;
                     }
                 }
-                else if (entry.State == EntityState.Modified)
+
+                if (entry.Entity is IHaveAudit audit &&
+                    entry.State == EntityState.Modified)
                 {
-                    entry.Property(entity => entity.CreatedOn).IsModified = false;
-                    entry.Entity.LastModifiedOn = DateTime.UtcNow;
+                    entry.Property(nameof(IHaveCreator.CreatedOn)).IsModified = false;
+
+                    audit.LastModifiedOn = DateTime.UtcNow;
                 }
             }
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<ProductCategory>()
-            .HasKey(pc => new { pc.ProductId, pc.CategoryId });
+            modelBuilder.ApplyConfiguration(new ProductConfiguration());
+            modelBuilder.ApplyConfiguration(new ProductCategoryConfiguration());
+            modelBuilder.ApplyConfiguration(new ProductImageConfiguration());
+            modelBuilder.ApplyConfiguration(new ProductVariantConfiguration());
+            modelBuilder.ApplyConfiguration(new BrandConfiguration());
+            modelBuilder.ApplyConfiguration(new CategoryConfiguration());
+            modelBuilder.ApplyConfiguration(new SpecificationConfiguration());
+            modelBuilder.ApplyConfiguration(new SpecificationOptionConfiguration());
+            modelBuilder.ApplyConfiguration(new VariantSpecificationValueConfiguration());
 
-            modelBuilder.Entity<ProductVariant>()
-            .Property(pv => pv.Price)
-            .HasPrecision(18, 2);
-            modelBuilder.Entity<ProductVariant>()
-            .Property(pv => pv.PurchasePrice)
-            .HasPrecision(18, 2);
-
-            modelBuilder.Entity<Category>()
-            .HasOne(c => c.ParentCategory)
-            .WithMany(c => c.SubCategories)
-            .HasForeignKey(c => c.ParentCategoryId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-            ApplyQueryFilter(modelBuilder);
-        }
-
-        private void ApplyQueryFilter(ModelBuilder modelBuilder)
-        {
-            modelBuilder.Entity<Category>()
-                .HasQueryFilter(p => !p.IsDeleted);
-
-            modelBuilder.Entity<Product>()
-                .HasQueryFilter(p => !p.IsDeleted);
-
-            modelBuilder.Entity<ProductVariant>()
-                .HasQueryFilter(p => !p.IsDeleted);
-
-            modelBuilder.Entity<Brand>()
-                .HasQueryFilter(p => !p.IsDeleted);
-
-            modelBuilder.Entity<Specification>()
-                .HasQueryFilter(p => !p.IsDeleted);
-
-            modelBuilder.Entity<ProductImage>()
-                .HasQueryFilter(i => !i.IsDeleted);
         }
     }
 }
