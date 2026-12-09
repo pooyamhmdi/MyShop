@@ -6,6 +6,7 @@ using OnlineShop.Api.Controllers.Requests.Shared;
 using OnlineShop.Api.Mappers;
 using OnlineShop.Api.Responses;
 using OnlineShop.Application.Features.V1.Managements.Products.Commands.AddProduct;
+using OnlineShop.Application.Features.V1.Managements.Products.Commands.DeleteProduct;
 using OnlineShop.Application.Features.V1.Managements.Products.Commands.UpdateProduct;
 using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductDetails;
 using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductImages;
@@ -138,6 +139,27 @@ public class ProductsController : ControllerBase
         {
             Success = true,
             Message = "The product was successfully updated.",
+            Data = true
+        };
+
+        return Ok(response);
+    }
+    [HttpDelete("{id:long}")]
+    public async Task<IActionResult> DeleteProduct(
+        long id,
+        CancellationToken cancellationToken)
+    {
+        var command = new DeleteProductCommand(id);
+
+        var result = await _sender.Send(command, cancellationToken);
+
+        if (!result)
+            return NotFound();
+
+        var response = new ApiResponse<bool>
+        {
+            Success = true,
+            Message = "The product was successfully deleted.",
             Data = true
         };
 
