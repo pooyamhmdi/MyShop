@@ -1,3 +1,4 @@
+using System;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using OnlineShop.Api.Controllers.Requests.Managements.Products;
@@ -5,7 +6,9 @@ using OnlineShop.Api.Controllers.Requests.Shared;
 using OnlineShop.Api.Mappers;
 using OnlineShop.Api.Responses;
 using OnlineShop.Application.Features.V1.Managements.Products.Commands.AddProduct;
+using OnlineShop.Application.Features.V1.Managements.Products.Commands.UpdateProduct;
 using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductDetails;
+using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductImages;
 using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductPreviews;
 
 namespace OnlineShop.Api.Controllers.Managements;
@@ -57,6 +60,21 @@ public class ProductsController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("{id:long}/images")]
+    public async Task<IActionResult> GetProductImages(
+    long id,
+    CancellationToken cancellationToken)
+    {
+        var query = new GetProductImagesQuery(id);
+
+        var result = await _sender.Send(query, cancellationToken);
+
+        if (result is null)
+            return NotFound();
+
+        return Ok(result);
+    }
+
     [HttpPost]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(26L * 1024 * 1024)]
@@ -98,5 +116,32 @@ public class ProductsController : ControllerBase
         }
     }
 
+    [HttpPut("{id:long}")]
+    public async Task<IActionResult> UpdateProduct(
+        long id,
+        [FromBody] UpdateProductRequest request,
+        CancellationToken cancellationToken)
+    {
+        var command = new UpdateProductCommand(
+            id,
+            request.Name,
+            request.Description,
+            request.BrandId,
+            request.CategoryIds);
+
+        var result = await _sender.Send(command, cancellationToken);
+
+        if (!result)
+            return NotFound();
+
+        var response = new ApiResponse<bool>
+        {
+            Success = true,
+            Message = "The product was successfully updated.",
+            Data = true
+        };
+
+        return Ok(response);
+    }
 
 }
