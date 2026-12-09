@@ -1,7 +1,6 @@
-using OnlineShop.Application.Features.V1.Products.Storefront.Queries.GetProductPreviews;
-using OnlineShop.Application.Features.V1.Products.StoreFront.Queries.GetProductPreviews;
+using OnlineShop.Application.Features.V1.StoreFront.Products.Queries.GetProductPreviews;
 
-namespace OnlineShop.Api.Controllers.Requests;
+namespace OnlineShop.Api.Controllers.Requests.StoreFront.Products;
 
 public record GetProductPreviewsRequest(
     int PageNumber = 1,

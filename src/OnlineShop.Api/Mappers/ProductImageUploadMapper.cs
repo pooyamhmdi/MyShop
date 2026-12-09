@@ -1,6 +1,6 @@
 using OnlineShop.Api.Controllers.Requests;
 using OnlineShop.Api.Controllers.Requests.Shared;
-using OnlineShop.Application.Features.V1.Products.Managements.Dtos;
+using OnlineShop.Application.Features.V1.Managements.Shared.Dtos.ProductImageDtos;
 
 namespace OnlineShop.Api.Mappers;
 

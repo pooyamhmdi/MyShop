@@ -1,4 +1,4 @@
-using OnlineShop.Application.Features.V1.Products.Managements.Dtos;
+using OnlineShop.Application.Features.V1.Managements.Shared.Dtos.ProductImageDtos;
 using OnlineShop.Domain.Entities.product;
 
 namespace OnlineShop.Application.Common.Interfaces;
