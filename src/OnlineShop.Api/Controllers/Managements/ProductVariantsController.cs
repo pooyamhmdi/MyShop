@@ -4,7 +4,7 @@ using OnlineShop.Api.Controllers.Requests.Managements.ProductVariants;
 using OnlineShop.Api.Controllers.Requests.Shared;
 using OnlineShop.Api.Mappers;
 using OnlineShop.Api.Responses;
-using OnlineShop.Application.Features.V1.Products.Admin.Commands.AddProductVariant;
+using OnlineShop.Application.Features.V1.Managements.ProductVariants.Commands.AddProductVariant;
 
 namespace OnlineShop.Api.Controllers.Managements;
 

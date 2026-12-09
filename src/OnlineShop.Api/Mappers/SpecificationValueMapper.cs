@@ -1,6 +1,6 @@
 using OnlineShop.Api.Controllers.Requests;
 using OnlineShop.Api.Controllers.Requests.Managements.ProductVariants;
-using OnlineShop.Application.Features.V1.Products.Managements.Dtos.SpecificationValueDto;
+using OnlineShop.Application.Features.V1.Managements.ProductVariants.Dtos.SpecificationValueDto;
 
 namespace OnlineShop.Api.Mappers
 {

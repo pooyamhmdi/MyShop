@@ -4,8 +4,9 @@ using OnlineShop.Api.Controllers.Requests.Managements.Products;
 using OnlineShop.Api.Controllers.Requests.Shared;
 using OnlineShop.Api.Mappers;
 using OnlineShop.Api.Responses;
-using OnlineShop.Application.Features.V1.Products.Admin.Commands.AddProduct;
-using OnlineShop.Application.Features.V1.Products.Managements.Queries.GetProductPreviews;
+using OnlineShop.Application.Features.V1.Managements.Products.Commands.AddProduct;
+using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductDetails;
+using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductPreviews;
 
 namespace OnlineShop.Api.Controllers.Managements;
 
@@ -37,6 +38,21 @@ public class ProductsController : ControllerBase
             filter);
 
         var result = await _sender.Send(query, cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet("{id:long}")]
+    public async Task<IActionResult> GetProductDetails(
+        long id,
+        CancellationToken cancellationToken)
+    {
+        var query = new GetProductDetailsQuery(id);
+
+        var result = await _sender.Send(query, cancellationToken);
+
+        if (result is null)
+            return NotFound();
 
         return Ok(result);
     }
@@ -81,4 +97,6 @@ public class ProductsController : ControllerBase
             }
         }
     }
+
+
 }

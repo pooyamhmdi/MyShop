@@ -1,8 +1,9 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using OnlineShop.Api.Controllers.Requests;
+using OnlineShop.Api.Controllers.Requests.Managements.Products;
 using OnlineShop.Api.Controllers.Requests.Shared;
-using OnlineShop.Application.Features.V1.Products.StoreFront.Queries.GetProductPreviews;
+using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductPreviews;
 
 namespace OnlineShop.Api.Controllers.StoreFront;
 
