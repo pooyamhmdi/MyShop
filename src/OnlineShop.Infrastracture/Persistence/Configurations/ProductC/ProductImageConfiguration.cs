@@ -26,8 +26,6 @@ public class ProductImageConfiguration : IEntityTypeConfiguration<ProductImage>
             .HasForeignKey(x => x.ProductVariantId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
-
         builder.HasIndex(x => new { x.ProductId, x.DisplayOrder });
 
         builder.HasIndex(x => new { x.ProductVariantId, x.DisplayOrder });

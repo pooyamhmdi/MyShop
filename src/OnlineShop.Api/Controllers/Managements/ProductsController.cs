@@ -14,6 +14,7 @@ using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProduct
 using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductPreviews;
 using OnlineShop.Application.Features.V1.Managements.ProductImages.Commands.AddProductImages;
 using OnlineShop.Application.Features.V1.Managements.ProductImages.Commands.SetMainProductImage;
+using OnlineShop.Application.Features.V1.Managements.ProductImages.Commands.DeleteProductImage;
 
 namespace OnlineShop.Api.Controllers.Managements;
 
@@ -140,6 +141,31 @@ public class ProductsController : ControllerBase
 
         return Ok(response);
     }
+
+
+    [HttpDelete("{id:long}/images/{imageId:long}")]
+    public async Task<IActionResult> DeleteProductImage(
+        long id,
+        long imageId,
+        CancellationToken cancellationToken)
+    {
+        var command = new DeleteProductImageCommand(id, imageId);
+
+        var result = await _sender.Send(command, cancellationToken);
+
+        if (!result)
+            return NotFound();
+
+        var response = new ApiResponse<bool>
+        {
+            Success = true,
+            Message = "The product image was successfully deleted.",
+            Data = true
+        };
+
+        return Ok(response);
+    }
+
 
     [HttpPost]
     public async Task<IActionResult> AddProduct(
