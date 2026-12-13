@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -11,6 +12,7 @@ using OnlineShop.Application.Features.V1.Managements.Products.Commands.UpdatePro
 using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductDetails;
 using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductImages;
 using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductPreviews;
+using OnlineShop.Application.Features.V1.Managements.ProductImages.Commands.AddProductImages;
 
 namespace OnlineShop.Api.Controllers.Managements;
 
@@ -63,8 +65,8 @@ public class ProductsController : ControllerBase
 
     [HttpGet("{id:long}/images")]
     public async Task<IActionResult> GetProductImages(
-    long id,
-    CancellationToken cancellationToken)
+         long id,
+        CancellationToken cancellationToken)
     {
         var query = new GetProductImagesQuery(id);
 
@@ -76,45 +78,64 @@ public class ProductsController : ControllerBase
         return Ok(result);
     }
 
-    [HttpPost]
+    [HttpPost("{id:long}/images")]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(26L * 1024 * 1024)]
-    [RequestFormLimits(MultipartBodyLengthLimit = 5L * 1024 * 1024)]
-    public async Task<IActionResult> AddProduct(
-        [FromForm] AddProductRequest request,
+    [RequestFormLimits(MultipartBodyLengthLimit = 26L * 1024 * 1024)]
+    public async Task<IActionResult> AddProductImages(
+        long id,
+        [FromForm] List<AddProductImageRequest> images,
         CancellationToken cancellationToken)
     {
-        var images = ProductImageUploadMapper.Map(request.Images);
-
+        var uploadImages = ProductImageUploadMapper.Map(images);
         try
         {
-            var command = new AddProductCommand(
-                request.Name,
-                request.Description,
-                request.BrandId,
-                request.CategoryIds,
-                images);
-
-            var productId = await _sender.Send(
-                command,
-                cancellationToken);
-
-            var response = new ApiResponse<long>
+            var command = new AddProductImagesCommand(id, uploadImages);
+            var result = await _sender.Send(command, cancellationToken);
+            if (result)
             {
-                Success = true,
-                Message = "The product was successfully registered.",
-                Data = productId
-            };
-
-            return StatusCode(StatusCodes.Status201Created, response);
+                var response = new ApiResponse<bool>
+                {
+                    Success = true,
+                    Message = "Product images were successfully added.",
+                    Data = result
+                };
+                return StatusCode(StatusCodes.Status201Created, response);
+            }
+            return NotFound();
         }
         finally
         {
-            foreach (var image in images)
+            foreach (var image in uploadImages)
             {
                 await image.Content.DisposeAsync();
             }
         }
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> AddProduct(
+        [FromBody] AddProductRequest request,
+        CancellationToken cancellationToken)
+    {
+        var command = new AddProductCommand(
+            request.Name,
+            request.Description,
+            request.BrandId,
+            request.CategoryIds);
+
+        var productId = await _sender.Send(
+            command,
+            cancellationToken);
+
+        var response = new ApiResponse<long>
+        {
+            Success = true,
+            Message = "The product was successfully registered.",
+            Data = productId
+        };
+
+        return StatusCode(StatusCodes.Status201Created, response);
     }
 
     [HttpPut("{id:long}")]

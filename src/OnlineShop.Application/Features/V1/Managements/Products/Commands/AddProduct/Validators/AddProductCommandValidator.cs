@@ -40,9 +40,6 @@ public class AddProductCommandValidator : AbstractValidator<AddProductCommand>
 
         RuleForEach(x => x.CategoryIds)
             .GreaterThan(0);
-
-        RuleFor(x => x.Images)
-            .SetValidator(imageCollectionValidator);
     }
 
     private async Task<bool> BrandExists(

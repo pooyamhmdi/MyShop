@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using OnlineShop.Api.Exceptions;
 using OnlineShop.Application;
 using OnlineShop.Infrastracture;
@@ -16,7 +17,30 @@ builder.Services.AddInfrastructure(
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+
+builder.Services.AddOpenApi(options =>
+{
+    options.AddOperationTransformer((operation, context, cancellationToken) =>
+    {
+        var consumesMultipart = context.Description.ActionDescriptor.EndpointMetadata
+            .OfType<ConsumesAttribute>()
+            .Any(attribute => attribute.ContentTypes.Contains("multipart/form-data"));
+
+        if (consumesMultipart && operation.RequestBody is not null)
+        {
+            var content = operation.RequestBody.Content;
+
+            if (content.TryGetValue("application/x-www-form-urlencoded", out var formContent))
+            {
+                content.Remove("application/x-www-form-urlencoded");
+                content["multipart/form-data"] = formContent;
+            }
+        }
+
+        return Task.CompletedTask;
+    });
+});
+
 
 builder.Services.AddControllers();
 
