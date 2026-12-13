@@ -13,6 +13,7 @@ using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProduct
 using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductImages;
 using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductPreviews;
 using OnlineShop.Application.Features.V1.Managements.ProductImages.Commands.AddProductImages;
+using OnlineShop.Application.Features.V1.Managements.ProductImages.Commands.SetMainProductImage;
 
 namespace OnlineShop.Api.Controllers.Managements;
 
@@ -111,6 +112,33 @@ public class ProductsController : ControllerBase
                 await image.Content.DisposeAsync();
             }
         }
+    }
+
+    [HttpPut("{id:long}/images/{imageId:long}/main")]
+    public async Task<IActionResult> SetMainProductImage(
+    long id,
+    long imageId,
+    CancellationToken cancellationToken)
+    {
+        var command = new SetMainProductImageCommand(
+            id,
+            imageId);
+
+        var result = await _sender.Send(
+            command,
+            cancellationToken);
+
+        if (!result)
+            return NotFound();
+
+        var response = new ApiResponse<bool>
+        {
+            Success = true,
+            Message = "The main product image was successfully updated.",
+            Data = true
+        };
+
+        return Ok(response);
     }
 
     [HttpPost]
