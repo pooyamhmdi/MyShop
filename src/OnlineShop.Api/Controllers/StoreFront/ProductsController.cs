@@ -11,6 +11,8 @@ using OnlineShop.Application.Features.V1.StoreFront.ProductsVariants.Queries.Get
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using OnlineShop.Application.Features.V1.StoreFront.ProductVariants.Dtos;
 using OnlineShop.Application.Common.Models;
+using OnlineShop.Application.Features.V1.StoreFront.ProductsVariants.Queries.GetRelatedVariants;
+using OnlineShop.Application.Features.V1.StoreFront.ProductsVariants.Queries.GetRelatedVariants.Dtos;
 
 namespace OnlineShop.Api.Controllers.StoreFront;
 
@@ -95,4 +97,21 @@ public class ProductsController : ControllerBase
         return Ok(response);
     }
 
+    [HttpGet("variants/{variantId:long}/related")]
+    public async Task<IActionResult> GetRelatedVariants(
+    long variantId,
+    CancellationToken cancellationToken)
+    {
+        var query = new GetRelatedVariantsQuery(variantId);
+
+        var result = await _sender.Send(query, cancellationToken);
+
+        var response = new ApiResponse<IReadOnlyList<RelatedVariantDto>>
+        {
+            Success = true,
+            Message = "Related variants were successfully retrieved.",
+            Data = result
+        };
+        return Ok(response);
+    }
 }
