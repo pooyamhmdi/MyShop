@@ -1,4 +1,4 @@
-﻿namespace OnlineShop.Application.Features.V1.StoreFront.Products.Dtos;
+﻿namespace OnlineShop.Application.Features.V1.StoreFront.ProductVariants.Dtos;
 
 public record ProductPreviewDto(
     long VariantId,

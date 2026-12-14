@@ -1,9 +1,9 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using OnlineShop.Api.Controllers.Requests;
-using OnlineShop.Api.Controllers.Requests.Managements.Products;
-using OnlineShop.Api.Controllers.Requests.Shared;
-using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductPreviews;
+using OnlineShop.Api.Controllers.Requests.StoreFront.Products;
+using OnlineShop.Application.Features.V1.StoreFront.Products.Queries.GetProductPreviews;
+using OnlineShop.Application.Features.V1.StoreFront.ProductVariants.Queries.GetProductPreviews;
+using OnlineShop.Application.Features.V1.StoreFront.ProductVariants.Queries.GetProductVariantDetails;
 
 namespace OnlineShop.Api.Controllers.StoreFront;
 
@@ -38,4 +38,17 @@ public class ProductsController : ControllerBase
 
         return Ok(result);
     }
+
+    [HttpGet("variants/{variantId:long}")]
+    public async Task<IActionResult> GetProductVariantDetails(
+    long variantId,
+    CancellationToken cancellationToken)
+    {
+        var query = new GetProductVariantDetailsQuery(variantId);
+        var result = await _sender.Send(query, cancellationToken);
+        if (result is null)
+            return NotFound();
+        return Ok(result);
+    }
+
 }
