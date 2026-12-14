@@ -1,9 +1,16 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using OnlineShop.Api.Controllers.Requests.StoreFront.Products;
-using OnlineShop.Application.Features.V1.StoreFront.Products.Queries.GetProductPreviews;
 using OnlineShop.Application.Features.V1.StoreFront.ProductVariants.Queries.GetProductPreviews;
 using OnlineShop.Application.Features.V1.StoreFront.ProductVariants.Queries.GetProductVariantDetails;
+using OnlineShop.Application.Features.V1.StoreFront.ProductVariantImages.Queries.GetProductVariantImages;
+using OnlineShop.Application.Features.V1.StoreFront.Products.Queries.GetProductPreviews;
+using OnlineShop.Api.Responses;
+using OnlineShop.Application.Features.V1.StoreFront.ProductVariantImages.Queries.GetProductVariantImages.Dtos;
+using OnlineShop.Application.Features.V1.StoreFront.ProductsVariants.Queries.GetProductVariantDetails.Dtos;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using OnlineShop.Application.Features.V1.StoreFront.ProductVariants.Dtos;
+using OnlineShop.Application.Common.Models;
 
 namespace OnlineShop.Api.Controllers.StoreFront;
 
@@ -17,6 +24,7 @@ public class ProductsController : ControllerBase
     {
         _sender = sender;
     }
+
 
     [HttpGet("previews")]
     public async Task<IActionResult> GetProductPreviews(
@@ -36,19 +44,55 @@ public class ProductsController : ControllerBase
 
         var result = await _sender.Send(query, cancellationToken);
 
-        return Ok(result);
+        var response = new ApiResponse<PagedResult<ProductPreviewDto>>
+        {
+            Success = true,
+            Message = "Products were successfully retrieved.",
+            Data = result
+        };
+
+        return Ok(response);
     }
 
     [HttpGet("variants/{variantId:long}")]
     public async Task<IActionResult> GetProductVariantDetails(
-    long variantId,
-    CancellationToken cancellationToken)
+        long variantId,
+        CancellationToken cancellationToken)
     {
         var query = new GetProductVariantDetailsQuery(variantId);
+
         var result = await _sender.Send(query, cancellationToken);
+
         if (result is null)
             return NotFound();
-        return Ok(result);
+
+        var response = new ApiResponse<GetProductVariantDetailsDto>
+        {
+            Success = true,
+            Message = "Product variant details were successfully retrieved.",
+            Data = result
+        };
+
+        return Ok(response);
+    }
+
+    [HttpGet("variants/{variantId:long}/images")]
+    public async Task<IActionResult> GetProductVariantImages(
+        long variantId,
+        CancellationToken cancellationToken)
+    {
+        var query = new GetProductVariantImagesQuery(variantId);
+
+        var result = await _sender.Send(query, cancellationToken);
+
+        var response = new ApiResponse<IReadOnlyList<ProductVariantImageDto>>
+        {
+            Success = true,
+            Message = "Product variant images were successfully retrieved.",
+            Data = result
+        };
+
+        return Ok(response);
     }
 
 }
