@@ -3,7 +3,7 @@ using OnlineShop.Domain.Common.Auditable;
 
 namespace OnlineShop.Domain.Entities.product
 {
-    public class ProductImage : BaseEntity, IHaveAudit, ISoftDeletable
+    public class ProductImage : BaseEntity, IHaveAudit
     {
         public string ImageUrl { get; set; } = string.Empty;
 
@@ -23,8 +23,5 @@ namespace OnlineShop.Domain.Entities.product
 
         public DateTime? LastModifiedOn { get; set; }
         public int? LastModifiedById { get; set; }
-
-        public bool IsDeleted { get; set; }
-        public DateTime? DeletedOn { get; set; }
     }
 }

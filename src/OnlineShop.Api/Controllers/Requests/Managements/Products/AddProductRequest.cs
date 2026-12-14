@@ -1,5 +1,3 @@
-using OnlineShop.Api.Controllers.Requests.Shared;
-
 namespace OnlineShop.Api.Controllers.Requests.Managements.Products;
 
 public class AddProductRequest
@@ -11,6 +9,4 @@ public class AddProductRequest
     public long BrandId { get; set; }
 
     public List<long> CategoryIds { get; set; } = new();
-
-    public List<AddProductImageRequest> Images { get; set; } = new();
 }
