@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using OnlineShop.Application.Common.Behaviors;
 using OnlineShop.Application.Common.Interfaces;
 using OnlineShop.Application.Common.Services;
+using OnlineShop.Application.Features.V1.StoreFront.ProductsVariants.Queries.GetRelatedProducts.Services;
 
 namespace OnlineShop.Application;
 
@@ -25,6 +26,7 @@ public static class DependencyInjection
             typeof(ValidationBehavior<,>));
 
         services.AddScoped<IProductImageService, ProductImageService>();
+        services.AddScoped<ProductSimilarityService>();
 
         return services;
     }

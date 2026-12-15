@@ -13,6 +13,7 @@ using OnlineShop.Application.Features.V1.StoreFront.ProductVariants.Dtos;
 using OnlineShop.Application.Common.Models;
 using OnlineShop.Application.Features.V1.StoreFront.ProductsVariants.Queries.GetRelatedVariants;
 using OnlineShop.Application.Features.V1.StoreFront.ProductsVariants.Queries.GetRelatedVariants.Dtos;
+using OnlineShop.Application.Features.V1.StoreFront.ProductsVariants.Queries.GetRelatedProducts;
 
 namespace OnlineShop.Api.Controllers.StoreFront;
 
@@ -110,6 +111,25 @@ public class ProductsController : ControllerBase
         {
             Success = true,
             Message = "Related variants were successfully retrieved.",
+            Data = result
+        };
+        return Ok(response);
+    }
+
+    [HttpGet("{variantId:long}/related")]
+    public async Task<IActionResult> GetRelatedProducts(
+    long variantId,
+    CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(
+            new GetRelatedProductsQuery(variantId),
+            cancellationToken
+        );
+
+        var response = new ApiResponse<IReadOnlyList<ProductPreviewDto?>>
+        {
+            Success = true,
+            Message = "Related products were successfully retrieved.",
             Data = result
         };
         return Ok(response);
