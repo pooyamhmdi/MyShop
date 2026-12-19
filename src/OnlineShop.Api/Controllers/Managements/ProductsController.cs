@@ -1,20 +1,14 @@
-using System.Runtime.CompilerServices;
-using System;
 using MediatR;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using OnlineShop.Api.Controllers.Requests.Managements.Products;
-using OnlineShop.Api.Controllers.Requests.Shared;
-using OnlineShop.Api.Mappers;
 using OnlineShop.Api.Responses;
 using OnlineShop.Application.Features.V1.Managements.Products.Commands.AddProduct;
 using OnlineShop.Application.Features.V1.Managements.Products.Commands.DeleteProduct;
 using OnlineShop.Application.Features.V1.Managements.Products.Commands.UpdateProduct;
 using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductDetails;
-using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductImages;
 using OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductPreviews;
-using OnlineShop.Application.Features.V1.Managements.ProductImages.Commands.AddProductImages;
-using OnlineShop.Application.Features.V1.Managements.ProductImages.Commands.SetMainProductImage;
-using OnlineShop.Application.Features.V1.Managements.ProductImages.Commands.DeleteProductImage;
+
 
 namespace OnlineShop.Api.Controllers.Managements;
 
@@ -47,7 +41,14 @@ public class ProductsController : ControllerBase
 
         var result = await _sender.Send(query, cancellationToken);
 
-        return Ok(result);
+        var response = new ApiResponse<object>
+        {
+            Success = true,
+            Message = "Products were successfully retrieved.",
+            Data = result
+        };
+
+        return Ok(response);
     }
 
     [HttpGet("{id:long}")]
@@ -62,110 +63,15 @@ public class ProductsController : ControllerBase
         if (result is null)
             return NotFound();
 
-        return Ok(result);
-    }
-
-    [HttpGet("{id:long}/images")]
-    public async Task<IActionResult> GetProductImages(
-         long id,
-        CancellationToken cancellationToken)
-    {
-        var query = new GetProductImagesQuery(id);
-
-        var result = await _sender.Send(query, cancellationToken);
-
-        if (result is null)
-            return NotFound();
-
-        return Ok(result);
-    }
-
-    [HttpPost("{id:long}/images")]
-    [Consumes("multipart/form-data")]
-    [RequestSizeLimit(26L * 1024 * 1024)]
-    [RequestFormLimits(MultipartBodyLengthLimit = 26L * 1024 * 1024)]
-    public async Task<IActionResult> AddProductImages(
-        long id,
-        [FromForm] List<AddProductImageRequest> images,
-        CancellationToken cancellationToken)
-    {
-        var uploadImages = ProductImageUploadMapper.Map(images);
-        try
-        {
-            var command = new AddProductImagesCommand(id, uploadImages);
-            var result = await _sender.Send(command, cancellationToken);
-            if (result)
-            {
-                var response = new ApiResponse<bool>
-                {
-                    Success = true,
-                    Message = "Product images were successfully added.",
-                    Data = result
-                };
-                return StatusCode(StatusCodes.Status201Created, response);
-            }
-            return NotFound();
-        }
-        finally
-        {
-            foreach (var image in uploadImages)
-            {
-                await image.Content.DisposeAsync();
-            }
-        }
-    }
-
-    [HttpPut("{id:long}/images/{imageId:long}/main")]
-    public async Task<IActionResult> SetMainProductImage(
-    long id,
-    long imageId,
-    CancellationToken cancellationToken)
-    {
-        var command = new SetMainProductImageCommand(
-            id,
-            imageId);
-
-        var result = await _sender.Send(
-            command,
-            cancellationToken);
-
-        if (!result)
-            return NotFound();
-
-        var response = new ApiResponse<bool>
+        var response = new ApiResponse<object>
         {
             Success = true,
-            Message = "The main product image was successfully updated.",
-            Data = true
+            Message = "Product details were successfully retrieved.",
+            Data = result
         };
 
         return Ok(response);
     }
-
-
-    [HttpDelete("{id:long}/images/{imageId:long}")]
-    public async Task<IActionResult> DeleteProductImage(
-        long id,
-        long imageId,
-        CancellationToken cancellationToken)
-    {
-        var command = new DeleteProductImageCommand(id, imageId);
-
-        var result = await _sender.Send(command, cancellationToken);
-
-        if (!result)
-            return NotFound();
-
-        var response = new ApiResponse<bool>
-        {
-            Success = true,
-            Message = "The product image was successfully deleted.",
-            Data = true
-        };
-
-        return Ok(response);
-    }
-
 
     [HttpPost]
     public async Task<IActionResult> AddProduct(
@@ -178,9 +84,7 @@ public class ProductsController : ControllerBase
             request.BrandId,
             request.CategoryIds);
 
-        var productId = await _sender.Send(
-            command,
-            cancellationToken);
+        var productId = await _sender.Send(command, cancellationToken);
 
         var response = new ApiResponse<long>
         {
@@ -214,11 +118,12 @@ public class ProductsController : ControllerBase
         {
             Success = true,
             Message = "The product was successfully updated.",
-            Data = true
+            Data = result
         };
 
         return Ok(response);
     }
+
     [HttpDelete("{id:long}")]
     public async Task<IActionResult> DeleteProduct(
         long id,
@@ -235,10 +140,9 @@ public class ProductsController : ControllerBase
         {
             Success = true,
             Message = "The product was successfully deleted.",
-            Data = true
+            Data = result
         };
 
         return Ok(response);
     }
-
 }

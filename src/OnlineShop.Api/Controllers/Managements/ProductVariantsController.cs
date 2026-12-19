@@ -1,10 +1,17 @@
+
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using OnlineShop.Api.Controllers.Requests.Managements.ProductVariants;
 using OnlineShop.Api.Controllers.Requests.Shared;
 using OnlineShop.Api.Mappers;
 using OnlineShop.Api.Responses;
+using OnlineShop.Application.Common.Models;
 using OnlineShop.Application.Features.V1.Managements.ProductVariants.Commands.AddProductVariant;
+using OnlineShop.Application.Features.V1.Managements.ProductVariants.Commands.UpdateProductVariant;
+using OnlineShop.Application.Features.V1.Managements.ProductVariants.Queries.GetProductVariantDetails;
+using OnlineShop.Application.Features.V1.Managements.ProductVariants.Queries.GetProductVariantDetails.Dtos;
+using OnlineShop.Application.Features.V1.Managements.ProductVariants.Queries.GetProductVariantPreviews;
+using OnlineShop.Application.Features.V1.Managements.ProductVariants.Queries.GetProductVariantPreviews.Dtos;
 
 namespace OnlineShop.Api.Controllers.Managements;
 
@@ -29,7 +36,7 @@ public class ProductVariantsController : ControllerBase
         CancellationToken cancellationToken)
     {
         var images = ProductImageUploadMapper.Map(
-            request.Images ?? new List<AddProductImageRequest>());
+            request.Images ?? new List<AddImageRequest>());
 
         var specificationValues = SpecificationValueMapper.Map(
             request.SpecificationValues ?? new List<SpecificationValueRequest>());
@@ -65,5 +72,79 @@ public class ProductVariantsController : ControllerBase
                 await image.Content.DisposeAsync();
             }
         }
+    }
+
+    [HttpPut("variants/{variantId:long}")]
+    public async Task<IActionResult> UpdateProductVariant(
+        long variantId,
+        [FromBody] UpdateProductVariantRequest request,
+        CancellationToken cancellationToken)
+    {
+        var command = new UpdateProductVariantCommand(
+            variantId,
+            request.Name,
+            request.SKU,
+            request.PurchasePrice,
+            request.Price,
+            request.Stock);
+
+        var result = await _sender.Send(command, cancellationToken);
+
+        var response = new ApiResponse<bool>
+        {
+            Success = true,
+            Message = "The product variant was successfully updated.",
+            Data = result
+        };
+
+        return Ok(response);
+    }
+
+    [HttpGet("variants/previews")]
+    public async Task<IActionResult> GetProductVariantPreviews(
+        [FromQuery] GetProductVariantPreviewsRequest request,
+        CancellationToken cancellationToken)
+    {
+        var filter = new ProductVariantPreviewFilter(
+            request.SearchTerm,
+            request.ProductId,
+            request.BrandId,
+            request.CategoryId,
+            request.SortBy);
+
+        var query = new GetProductVariantPreviewsQuery(
+            request.PageNumber,
+            request.PageSize,
+            filter);
+
+        var result = await _sender.Send(query, cancellationToken);
+
+        var response = new ApiResponse<PagedResult<ProductVariantPreviewDto>>
+        {
+            Success = true,
+            Message = "Product variants were successfully retrieved.",
+            Data = result
+        };
+
+        return Ok(response);
+    }
+
+    [HttpGet("variants/{variantId:long}")]
+    public async Task<IActionResult> GetProductVariantDetails(
+    long variantId,
+    CancellationToken cancellationToken)
+    {
+        var query = new GetProductVariantDetailsQuery(variantId);
+
+        var result = await _sender.Send(query, cancellationToken);
+
+        var response = new ApiResponse<ProductVariantDetailsDto>
+        {
+            Success = true,
+            Message = "Product variant details were successfully retrieved.",
+            Data = result
+        };
+
+        return Ok(response);
     }
 }

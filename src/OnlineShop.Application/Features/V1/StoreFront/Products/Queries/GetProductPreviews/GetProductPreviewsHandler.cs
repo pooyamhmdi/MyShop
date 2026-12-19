@@ -55,6 +55,8 @@ public class GetProductPreviewsQueryHandler
                 .ThenBy(i => i.Id)
                 .Select(i => i.ImageUrl)
                 .FirstOrDefault()
+            ??
+            "/uploads/images/no-image.png"
         ));
 
         return await result.PaginateAsync(

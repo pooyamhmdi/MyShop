@@ -1,4 +1,4 @@
-﻿namespace OnlineShop.Application.Features.V1.Managements.Products.Dtos.ProductImageDtos;
+﻿namespace OnlineShop.Application.Features.V1.Managements.Shared.Dtos.ProductImageDtos;
 
 public record ProductImageDetailsDto(
     long ImageId,

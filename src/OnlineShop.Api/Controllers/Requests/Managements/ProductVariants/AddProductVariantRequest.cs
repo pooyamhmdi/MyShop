@@ -10,6 +10,6 @@ namespace OnlineShop.Api.Controllers.Requests.Managements.ProductVariants
         public decimal Price { get; set; }
         public int Stock { get; set; }
         public List<SpecificationValueRequest> SpecificationValues { get; set; } = new();
-        public List<AddProductImageRequest> Images { get; set; }= new();
+        public List<AddImageRequest> Images { get; set; }= new();
     }
 }

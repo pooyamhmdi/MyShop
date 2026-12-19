@@ -7,7 +7,7 @@ namespace OnlineShop.Api.Mappers;
 public static class ProductImageUploadMapper
 {
     public static IReadOnlyList<ProductImageUploadDto> Map(
-        IReadOnlyCollection<AddProductImageRequest> images)
+        IReadOnlyCollection<AddImageRequest> images)
     {
         var result = new List<ProductImageUploadDto>(images.Count);
 
