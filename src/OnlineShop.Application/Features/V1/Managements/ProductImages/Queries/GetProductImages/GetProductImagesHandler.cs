@@ -1,7 +1,8 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using OnlineShop.Application.Common.Interfaces;
-using OnlineShop.Application.Features.V1.Managements.Products.Dtos.ProductImageDtos;
+using OnlineShop.Application.Features.V1.Managements.Shared.Dtos.ProductImageDtos;
+
 
 namespace OnlineShop.Application.Features.V1.Managements.Products.Queries.GetProductImages;
 
