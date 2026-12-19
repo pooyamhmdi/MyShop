@@ -1,4 +1,4 @@
-﻿namespace OnlineShop.Application.Features.V1.StoreFront.Products.Queries.GetProductPreviews;
+﻿namespace OnlineShop.Application.Features.V1.StoreFront.ProductVariants.Queries.GetProductPreviews;
 
 public record ProductPreviewFilter(
     string? SearchTerm = null,

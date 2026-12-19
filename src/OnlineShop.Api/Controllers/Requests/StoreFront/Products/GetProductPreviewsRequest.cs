@@ -1,4 +1,4 @@
-using OnlineShop.Application.Features.V1.StoreFront.Products.Queries.GetProductPreviews;
+using OnlineShop.Application.Features.V1.StoreFront.ProductVariants.Queries.GetProductPreviews;
 
 namespace OnlineShop.Api.Controllers.Requests.StoreFront.Products;
 

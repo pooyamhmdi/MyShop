@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using OnlineShop.Application.Common.Interfaces;
 using OnlineShop.Application.Common.Models;
 using OnlineShop.Application.Common.Extensions;
-using OnlineShop.Application.Features.V1.StoreFront.Products.Dtos;
+using OnlineShop.Application.Features.V1.StoreFront.ProductVariants.Dtos;
 using OnlineShop.Domain.Entities.product;
 using OnlineShop.Application.Features.V1.StoreFront.Products.Queries.GetProductPreviews;
 
-namespace OnlineShop.Application.Features.V1.StoreFront.Products.Queries.GetProductPreviews;
+namespace OnlineShop.Application.Features.V1.StoreFront.ProductVariants.Queries.GetProductPreviews;
 
 public class GetProductPreviewsQueryHandler
     : IRequestHandler<GetProductPreviewsQuery, PagedResult<ProductPreviewDto>>
