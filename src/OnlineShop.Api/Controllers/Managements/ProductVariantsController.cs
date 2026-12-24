@@ -7,6 +7,7 @@ using OnlineShop.Api.Mappers;
 using OnlineShop.Api.Responses;
 using OnlineShop.Application.Common.Models;
 using OnlineShop.Application.Features.V1.Managements.ProductVariants.Commands.AddProductVariant;
+using OnlineShop.Application.Features.V1.Managements.ProductVariants.Commands.DeleteProductVariant;
 using OnlineShop.Application.Features.V1.Managements.ProductVariants.Commands.UpdateProductVariant;
 using OnlineShop.Application.Features.V1.Managements.ProductVariants.Queries.GetProductVariantDetails;
 using OnlineShop.Application.Features.V1.Managements.ProductVariants.Queries.GetProductVariantDetails.Dtos;
@@ -145,6 +146,25 @@ public class ProductVariantsController : ControllerBase
             Data = result
         };
 
+        return Ok(response);
+    }
+
+    [HttpDelete("{variantId:long}")]
+    public async Task<IActionResult> DeleteProductVariant(
+    long variantId,
+    CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(
+            new DeleteProductVariantCommand(variantId),
+            cancellationToken
+        );
+
+        var response = new ApiResponse<bool>
+        {
+            Success = true,
+            Message = "Product variant were successfully deleted.",
+            Data = result
+        };
         return Ok(response);
     }
 }
