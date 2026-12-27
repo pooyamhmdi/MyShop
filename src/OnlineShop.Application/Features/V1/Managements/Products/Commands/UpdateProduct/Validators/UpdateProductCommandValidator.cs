@@ -56,10 +56,14 @@ public class UpdateProductCommandValidator : AbstractValidator<UpdateProductComm
             .AnyAsync(p => p.Id == productId, cancellationToken);
     }
 
-    private async Task<bool> BrandExists(long brandId, CancellationToken cancellationToken)
+    private async Task<bool> BrandExists(
+        long brandId,
+        CancellationToken cancellationToken)
     {
         return await _context.Brands
-            .AnyAsync(b => b.Id == brandId, cancellationToken);
+            .AnyAsync(
+                b => b.Id == brandId && !b.IsDeleted,
+                cancellationToken);
     }
 
     private async Task<bool> CategoriesExist(
