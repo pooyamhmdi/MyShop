@@ -1,4 +1,3 @@
-
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -70,6 +69,24 @@ public class GlobalExceptionHandler : IExceptionHandler
                 Status = StatusCodes.Status400BadRequest,
                 Title = "Invalid file.",
                 Detail = invalidDataException.Message
+            };
+
+            context.Response.StatusCode = problem.Status!.Value;
+
+            await context.Response.WriteAsJsonAsync(
+                problem,
+                cancellationToken);
+
+            return true;
+        }
+
+        if (exception is InvalidOperationException invalidOperationException)
+        {
+            var problem = new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "Resource conflict.",
+                Detail = invalidOperationException.Message
             };
 
             context.Response.StatusCode = problem.Status!.Value;

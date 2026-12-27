@@ -47,7 +47,9 @@ public class AddProductCommandValidator : AbstractValidator<AddProductCommand>
         CancellationToken cancellationToken)
     {
         return await _context.Brands
-            .AnyAsync(b => b.Id == brandId, cancellationToken);
+            .AnyAsync(
+                b => b.Id == brandId && !b.IsDeleted,
+                cancellationToken);
     }
 
     private async Task<bool> CategoriesExist(
