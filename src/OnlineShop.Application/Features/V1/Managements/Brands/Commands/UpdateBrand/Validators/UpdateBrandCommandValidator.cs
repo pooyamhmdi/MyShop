@@ -1,3 +1,4 @@
+
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using OnlineShop.Application.Common.Interfaces;
@@ -11,6 +12,7 @@ public class UpdateBrandCommandValidator : AbstractValidator<UpdateBrandCommand>
     public UpdateBrandCommandValidator(IApplicationDbContext context)
     {
         _context = context;
+
         ClassLevelCascadeMode = CascadeMode.Stop;
 
         RuleFor(x => x.Id)
@@ -30,7 +32,9 @@ public class UpdateBrandCommandValidator : AbstractValidator<UpdateBrandCommand>
         CancellationToken cancellationToken)
     {
         return await _context.Brands
-            .AnyAsync(x => x.Id == id, cancellationToken);
+            .AnyAsync(
+                x => x.Id == id && !x.IsDeleted,
+                cancellationToken);
     }
 
     private async Task<bool> BeUniqueName(
@@ -38,8 +42,10 @@ public class UpdateBrandCommandValidator : AbstractValidator<UpdateBrandCommand>
         string name,
         CancellationToken cancellationToken)
     {
+        var normalizedName = name.Trim().ToLower();
+
         return !await _context.Brands.AnyAsync(
-            x => x.Name.ToLower() == name.Trim().ToLower()
+            x => x.Name.ToLower() == normalizedName
                  && x.Id != request.Id
                  && !x.IsDeleted,
             cancellationToken);
