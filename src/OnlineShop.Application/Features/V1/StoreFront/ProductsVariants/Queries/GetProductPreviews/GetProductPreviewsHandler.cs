@@ -24,7 +24,9 @@ public class GetProductPreviewsQueryHandler
         GetProductPreviewsQuery request,
         CancellationToken cancellationToken)
     {
-        var query = _context.ProductVariants.AsNoTracking();
+        var query = _context.ProductVariants
+            .AsNoTracking()
+            .Where(v => !v.Product.Brand.IsDeleted);
 
         query = ApplySearchFilter(query, request.Filter?.SearchTerm);
 
